@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Restaurant Opportunity Explorer</title>
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <header>
+        <h1>Restaurant Opportunity Explorer</h1>
+        <p class="subtext">Explore food districts, compare ZIP codes, and review local restaurants.</p>
+    </header>
+
+    <main>
+        <!-- choose the city and cuisine first -->
+        <div class="steps">
+            <div class="step">
+                <div class="step-heading"><strong>STEP</strong><span class="step-number">1</span><strong>City</strong></div>
+                <p>Where do you want to open?</p>
+                <div id="city" class="step-control"><div class="filter-options"></div></div>
+            </div>
+
+            <div class="step">
+                <div class="step-heading"><strong>STEP</strong><span class="step-number">2</span><strong>Cuisine</strong></div>
+                <p>What type of restaurant?</p>
+                <div class="step-control">
+                    <select id="cuisine-select">
+                        <option value="">Select Cuisine</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-heading"><strong>STEP</strong><span class="step-number">3</span><strong>Select ZIPs on the map</strong></div>
+                <p>Choose up to 5 ZIPs. Gray areas cannot be selected.</p>
+                <div class="zip-selection">
+                    <strong id="selected-count">0 of 5 ZIPs selected</strong>
+                    <span id="selected-summary">Select a cuisine to start.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- the map -->
+            <div class="panel map-panel">
+                <div class="map-head">
+                    <h2 id="map-title">ZIP Code Map</h2>
+                    <div class="zoom-buttons">
+                        <button id="zoom-out" type="button" disabled>-</button>
+                        <button id="zoom-in" type="button">+</button>
+                    </div>
+                </div>
+                <div class="map-options">
+                    <span id="status">Loading data...</span>
+                    <label class="district-toggle">
+                        <input id="show-districts" type="checkbox" checked> Food Districts
+                    </label>
+                    <label class="district-toggle">
+                        <input id="show-restaurants" type="checkbox" checked> Restaurants
+                    </label>
+                </div>
+                <div class="map-frame">
+                    <svg id="map" viewBox="0 0 900 570"></svg>
+                    <div class="map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</div>
+                </div>
+                <div class="map-legends">
+                    <div class="opportunity-legend">
+                        <div class="legend-heading">Market Opportunity
+                            <span class="info" tabindex="0" title="Gap: possible unmet demand. Healthy Cluster: strong market. Saturated: high competition. Low Demand: low activity. No data: no ZIP classification.">ⓘ</span>
+                        </div>
+                        <div id="legend"></div>
+                    </div>
+                    <div class="district-legend">
+                        <div class="legend-heading">Food District Health
+                            <span class="info" tabindex="0" title="50% rating rank + 50% low-closure rank within the same cuisine and metro. Higher is better.">ⓘ</span>
+                        </div>
+                        <div class="district-legend-bar"></div>
+                        <div class="district-legend-ends"><span>Lower (0)</span><span>Higher (1)</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- selected zip results -->
+            <div class="panel summary">
+                <h3>Selected ZIP Insights</h3>
+                <p class="help-text">Risk: lower is better. Sentiment: higher is more positive.</p>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">Lowest Predicted Closure Risk</span>
+                        <strong class="summary-value" id="lowest-risk">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Highest Predicted Closure Risk</span>
+                        <strong class="summary-value" id="highest-risk">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Lowest Sentiment</span>
+                        <strong class="summary-value" id="lowest-sentiment">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Highest Sentiment</span>
+                        <strong class="summary-value" id="highest-sentiment">-</strong>
+                    </div>
+                </div>
+
+                <div class="insight-section district-section">
+                    <h3>Healthiest Overlapping Food District</h3>
+                    <p class="help-text">Higher health means better ratings and fewer closures.
+                        <span class="info" tabindex="0" title="District Health: 50% rating rank + 50% low-closure rank. Actual Closure Rate is observed, not predicted.">ⓘ</span>
+                    </p>
+                    <div id="district-list" class="scroll-list"></div>
+                </div>
+
+                <div class="insight-section restaurants-section">
+                    <h3>Top 5 Restaurants</h3>
+                    <p class="panel-note">Selected ZIPs + healthiest district · Most reviews first.</p>
+                    <div id="top-restaurants" class="scroll-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- compare the chosen zip codes -->
+        <div class="compare">
+            <div class="compare-head">
+                <h2>Compare Selected ZIP Codes</h2>
+                <span>Opportunity · Predicted Risk · Sentiment · Top 3 Restaurants</span>
+            </div>
+            <div id="slots"></div>
+        </div>
+    </main>
+
+    <div id="zip-tooltip" class="zip-tooltip"></div>
+    <script src="dashboard.js"></script>
+</body>
+</html>
